@@ -17,14 +17,15 @@ func TestValidate(t *testing.T) {
 		DeveloperID: "dev-123",
 		Tool:        "devin",
 		Quantity:    12.5,
-		CostUSD:     28.13,
+		CostUSD:     new(28.13), // cost_usd validar 0
 		Timestamp:   now.Add(-time.Hour), // 1h antes do now
 	}
 
 	// funções que estragam um campo (reaproveitadas na tabela)
 	toolInvalida := func(e *model.Event) { e.Tool = "claude" }
 	quantidadeZero := func(e *model.Event) { e.Quantity = 0 }
-	custoNegativo := func(e *model.Event) { e.CostUSD = -1 }
+	// cost_usd validar 0
+	custoNegativo := func(e *model.Event) { e.CostUSD = new(-1.0) }
 
 	// tabela de cenários
 	// cada linha estraga um ou mais campos
@@ -45,6 +46,9 @@ func TestValidate(t *testing.T) {
 		{"borda: timestamp igual ao now", func(e *model.Event) { e.Timestamp = now }, nil},
 		{"borda: developer_id só com espaços", func(e *model.Event) { e.DeveloperID = "   " }, []string{"developer_id"}},
 		{"borda: timestamp ausente", func(e *model.Event) { e.Timestamp = time.Time{} }, []string{"timestamp"}},
+		// cost_usd validar 0
+		{"cost_usd ausente", func(e *model.Event) { e.CostUSD = nil }, []string{"cost_usd"}},
+		{"borda: cost_usd igual a 0", func(e *model.Event) { e.CostUSD = new(0.0) }, nil},
 
 		// vários erros juntos: prova que o Validate não para no primeiro
 		{"vários erros juntos", func(e *model.Event) {

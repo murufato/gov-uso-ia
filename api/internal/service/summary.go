@@ -30,18 +30,24 @@ func Summarize(developerID string, month string, events []model.Event) Summary {
 	}
 
 	for _, e := range events {
-		// incrementa as variaveis de total
-		s.TotalCostUSD += e.CostUSD
+		// cost_usd validar 0
+		var cost float64
+		if e.CostUSD != nil {
+			cost = *e.CostUSD
+		}
+
+		// soma os totais
+		s.TotalCostUSD += cost
 		s.TotalEvents++
 
 		// incrementa o mapa de ferramentas
 		t := s.ByTool[e.Tool] // se não tiver chave vem zerado
 		t.Quantity += e.Quantity
-		t.CostUSD += e.CostUSD
+		t.CostUSD += cost
 		t.Events++
-		s.ByTool[e.Tool] = t // escreve os valores atualizado na chave certa
+		s.ByTool[e.Tool] = t // grava os valores atualizados de volta no map
 
-		// verifica e atualiza a ultima atividade
+		// guarda a última atividade
 		if e.Timestamp.After(s.LastActivity) {
 			s.LastActivity = e.Timestamp
 		}

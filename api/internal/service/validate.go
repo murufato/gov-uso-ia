@@ -8,8 +8,8 @@ import (
 	"github.com/murufato/gov-uso-ia/api/internal/model"
 )
 
-// estrutura para o armazenamento do erro
-// não fica no model pq é utilizado só nesse arquivo
+// FieldError guarda o erro de validação de um campo
+// fica aqui e não no model porque quem cria é o Validate
 type FieldError struct {
 	Field   string `json:"field"`
 	Message string `json:"message"`
@@ -18,7 +18,7 @@ type FieldError struct {
 func Validate(e model.Event, now time.Time) []FieldError {
 	var erros []FieldError
 
-	// 1) se o id é UUID valido
+	// 1) se o id é um UUID válido
 	if _, err := uuid.Parse(e.EventID); err != nil {
 		erros = append(erros, FieldError{
 			Field:   "event_id",
@@ -34,10 +34,10 @@ func Validate(e model.Event, now time.Time) []FieldError {
 		})
 	}
 
-	// 3) se tool está contido em -> devin, bedrock ou copilot
+	// 3) se a tool é devin, copilot ou bedrock
 	switch e.Tool {
-	case "devin", "copilot", "bedrock": //não executa nada, está dentro dos aceitados
-	default: //appenda o erro
+	case "devin", "copilot", "bedrock": // válida, não faz nada
+	default: // adiciona o erro
 		erros = append(erros, FieldError{
 			Field:   "tool",
 			Message: "deve ser um de: devin, copilot, bedrock",
@@ -52,8 +52,14 @@ func Validate(e model.Event, now time.Time) []FieldError {
 		})
 	}
 
-	// 5) se o custo é >= 0
-	if e.CostUSD < 0 {
+	// 5) se o custo veio e é >= 0
+	// cost_usd validar 0
+	if e.CostUSD == nil {
+		erros = append(erros, FieldError{
+			Field:   "cost_usd",
+			Message: "é obrigatório",
+		})
+	} else if *e.CostUSD < 0 {
 		erros = append(erros, FieldError{
 			Field:   "cost_usd",
 			Message: "deve ser maior ou igual a 0",

@@ -2,13 +2,12 @@ package model
 
 import "time"
 
-// estruturas que ficam nesse doc são as que trafegam por todo o projeto
-// Event representa o evento do consumo de uma ferramenta de IA pelo dev
+// Event é o consumo de uma ferramenta de IA por um dev, usado em todas as camadas
 type Event struct {
 	EventID     string    `json:"event_id"`
 	DeveloperID string    `json:"developer_id"`
 	Tool        string    `json:"tool"`
 	Quantity    float64   `json:"quantity"`
-	CostUSD     float64   `json:"cost_usd"`
+	CostUSD     *float64  `json:"cost_usd"` // cost_usd validar 0
 	Timestamp   time.Time `json:"timestamp"`
 }
