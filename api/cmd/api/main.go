@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"log/slog"
 	"net/http"
@@ -15,7 +16,20 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
 	// 1. armazenamento
-	repo := repository.NewMemory()
+	// Dynamo se a tabela estiver configurada, senão usa memória
+	var repo repository.Repository
+	table := os.Getenv("DYNAMODB_TABLE")
+	if table != "" { // configuração do Dynamo
+		d, err := repository.NewDynamo(context.Background(), os.Getenv("DYNAMODB_ENDPOINT"), os.Getenv("AWS_REGION"), table)
+		if err != nil {
+			log.Fatal(err)
+		}
+		repo = d
+		log.Println("usando DynamoDB, tabela " + table)
+	} else { // utilização em memoria
+		repo = repository.NewMemory()
+		log.Println("usando armazenamento em memória")
+	}
 
 	// 2. handler recebe o repository
 	h := handler.New(repo)
