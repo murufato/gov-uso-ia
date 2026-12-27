@@ -1,0 +1,103 @@
+<div class="hero">
+  <div class="hero-inner">
+    <header class="topbar">
+      <h1>AI Usage Tracker</h1>
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="dark() ? 'Mudar para modo claro' : 'Mudar para modo escuro'"
+        [title]="dark() ? 'Modo claro' : 'Modo escuro'"
+      >
+        @if (dark()) {
+          <!-- sol: volta para o claro -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        } @else {
+          <!-- lua: vai para o escuro -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        }
+      </button>
+    </header>
+
+    <form class="filters" (ngSubmit)="search()">
+      <label>
+        Developer
+        <input name="developerId" [(ngModel)]="developerId" placeholder="dev-123" />
+      </label>
+      <label>
+        Mês
+        <input name="month" type="month" [(ngModel)]="month" />
+      </label>
+      <button type="submit" class="search" [disabled]="loading()">Buscar</button>
+    </form>
+  </div>
+</div>
+
+<main class="page">
+
+  @if (loading()) {
+    <p class="status">Carregando...</p>
+  } @else if (error()) {
+    <p class="status error">{{ error() }}</p>
+  } @else if (searched() && !summary() && events().length === 0) {
+    <p class="status">Nenhum evento encontrado para esse developer.</p>
+  } @else if (searched()) {
+    @if (summary(); as s) {
+      <section class="cards">
+        <div class="card">
+          <span>Custo total</span>
+          <strong>{{ s.total_cost_usd | currency: 'USD' }}</strong>
+        </div>
+        <div class="card">
+          <span>Total de eventos</span>
+          <strong>{{ s.total_events }}</strong>
+        </div>
+        <div class="card">
+          <span>Última atividade</span>
+          <strong>{{ s.last_activity | date: 'dd/MM/yyyy HH:mm' }}</strong>
+        </div>
+      </section>
+
+      <h2>Por ferramenta</h2>
+      <table>
+        <thead>
+          <tr><th>Ferramenta</th><th>Quantidade</th><th>Custo</th><th>Eventos</th></tr>
+        </thead>
+        <tbody>
+          @for (item of s.by_tool | keyvalue; track item.key) {
+            <tr>
+              <td>{{ item.key }}</td>
+              <td>{{ item.value.quantity | number }}</td>
+              <td>{{ item.value.cost_usd | currency: 'USD' }}</td>
+              <td>{{ item.value.events }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="status">Sem eventos em {{ month() }}.</p>
+    }
+
+    <h2>Eventos recentes</h2>
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Ferramenta</th><th>Quantidade</th><th>Custo</th></tr>
+      </thead>
+      <tbody>
+        @for (e of events(); track e.event_id) {
+          <tr>
+            <td>{{ e.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ e.tool }}</td>
+            <td>{{ e.quantity | number }}</td>
+            <td>{{ e.cost_usd | currency: 'USD' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</main>

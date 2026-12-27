@@ -28,3 +28,12 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:4200"
+    environment:
+      API_URL: http://api:8080
+    depends_on:
+      - api

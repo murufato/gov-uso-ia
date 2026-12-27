@@ -1,0 +1,303 @@
+/* paleta do tema claro: laranja de destaque, azul escuro para texto forte, neutros quentes */
+:host {
+  --laranja: #ec7000;
+  --laranja-claro: #ff9a3c;
+  --azul: #0b2a4a;
+  --azul-hover: #12406f;
+  --foco: rgba(236, 112, 0, 0.18);
+  --titulo: #0b2a4a;
+  --texto: #2b2b2b;
+  --texto-suave: #6b6b6b;
+  --fundo: #f5f2ee;
+  --superficie: #ffffff;
+  --superficie-alt: #faf8f5;
+  --hover: #fff7ef;
+  --borda: #e6e1da;
+  --erro-fundo: #fdf1f1;
+  --erro-texto: #8e1c1c;
+  --erro-borda: #e8a3a3;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --hero: linear-gradient(135deg, var(--laranja) 0%, var(--laranja-claro) 100%);
+  --botao: var(--azul);
+  --botao-hover: var(--azul-hover);
+  --botao-texto: #ffffff;
+
+  color-scheme: light;
+  display: block;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  transition: background 0.2s, color 0.2s;
+}
+
+/* tema escuro: só troca os valores das variáveis */
+:host(.dark) {
+  --laranja: #ff8a1f;
+  --foco: rgba(255, 138, 31, 0.25);
+  --titulo: #f3f1ee;
+  --texto: #e4e1dc;
+  --texto-suave: #a19c95;
+  --fundo: #121417;
+  --superficie: #1c1f24;
+  --superficie-alt: #23272d;
+  --hover: #2a2520;
+  --borda: #2f343b;
+  --erro-fundo: #3a1d1d;
+  --erro-texto: #ffb4b4;
+  --erro-borda: #7a3030;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --hero: linear-gradient(135deg, #5a2a00 0%, #b35500 100%);
+  --botao: #ff8a1f;
+  --botao-hover: #ffa04d;
+  --botao-texto: #1a1a1a;
+
+  color-scheme: dark;
+}
+
+/* faixa em gradiente no topo, com título e filtros */
+.hero {
+  padding: 28px 24px 70px;
+  background: var(--hero);
+}
+
+.hero-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+/* botão redondo com o ícone de sol ou lua */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.3s;
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle:active {
+  transform: rotate(30deg);
+}
+
+.theme-toggle:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* filtros com efeito de vidro sobre o gradiente */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+input {
+  min-width: 220px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--laranja);
+  box-shadow: 0 0 0 3px var(--foco);
+}
+
+.search {
+  padding: 11px 28px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--botao-texto);
+  background: var(--botao);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.search:hover {
+  background: var(--botao-hover);
+}
+
+.search:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* conteúdo sobe por cima da faixa, os cards ficam sobrepostos */
+.page {
+  position: relative;
+  max-width: 1000px;
+  margin: -46px auto 0;
+  padding: 0 24px 64px;
+}
+
+h2 {
+  margin: 36px 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--titulo);
+}
+
+/* mensagens de carregando, vazio e erro */
+.status {
+  margin: 0;
+  padding: 16px 20px;
+  background: var(--superficie);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+  color: var(--texto-suave);
+}
+
+.status.error {
+  background: var(--erro-fundo);
+  border: 1px solid var(--erro-borda);
+  color: var(--erro-texto);
+}
+
+/* cards de resumo */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: var(--superficie);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.card span {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+}
+
+.card strong {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--laranja);
+  font-variant-numeric: tabular-nums;
+}
+
+/* tabelas em card com cantos arredondados */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--superficie);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--borda);
+}
+
+th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  background: var(--superficie-alt);
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover td {
+  background: var(--hover);
+}
+
+/* nome da ferramenta em destaque na primeira coluna */
+td:first-child {
+  font-weight: 600;
+  color: var(--titulo);
+  text-transform: capitalize;
+}
+
+/* em tela estreita os cards ficam um embaixo do outro */
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .filters label {
+    flex: 1 1 100%;
+  }
+}

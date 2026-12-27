@@ -1,0 +1,8 @@
+/* estilos globais: fundo e fonte da página inteira */
+html,
+body {
+  margin: 0;
+  background: #f5f2ee;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
