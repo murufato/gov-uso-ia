@@ -10,13 +10,11 @@
         [title]="dark() ? 'Modo claro' : 'Modo escuro'"
       >
         @if (dark()) {
-          <!-- sol: volta para o claro -->
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
           </svg>
         } @else {
-          <!-- lua: vai para o escuro -->
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
@@ -25,14 +23,18 @@
     </header>
 
     <form class="filters" (ngSubmit)="search()">
-      <label>
-        Developer
-        <input name="developerId" [(ngModel)]="developerId" placeholder="dev-123" />
-      </label>
-      <label>
-        Mês
-        <input name="month" type="month" [(ngModel)]="month" />
-      </label>
+      <div class="field">
+        <span class="field-label">Developer</span>
+        <app-developer-select
+          [(value)]="developerId"
+          [options]="developers()"
+          (opened)="loadDevelopers()"
+        />
+      </div>
+      <div class="field">
+        <span class="field-label">Mês</span>
+        <app-month-picker [(value)]="month" />
+      </div>
       <button type="submit" class="search" [disabled]="loading()">Buscar</button>
     </form>
   </div>
@@ -41,11 +43,39 @@
 <main class="page">
 
   @if (loading()) {
-    <p class="status">Carregando...</p>
+    <div class="status" role="status">
+      <span class="icon"><span class="spinner"></span></span>
+      <div>
+        <strong>Carregando</strong>
+        <p>Buscando os eventos de {{ query().developer }}</p>
+      </div>
+    </div>
   } @else if (error()) {
-    <p class="status error">{{ error() }}</p>
+    <div class="status error" role="alert">
+      <span class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6M12 16.5v.5" />
+        </svg>
+      </span>
+      <div>
+        <strong>{{ error() }}</strong>
+        <p>Confira os filtros e tente de novo</p>
+      </div>
+    </div>
   } @else if (searched() && !summary() && events().length === 0) {
-    <p class="status">Nenhum evento encontrado para esse developer.</p>
+    <div class="status">
+      <span class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4-4" />
+        </svg>
+      </span>
+      <div>
+        <strong>Nenhum evento para {{ query().developer }}</strong>
+        <p>Confira o developer_id ou escolha um da lista</p>
+      </div>
+    </div>
   } @else if (searched()) {
     @if (summary(); as s) {
       <section class="cards">
@@ -80,7 +110,18 @@
         </tbody>
       </table>
     } @else {
-      <p class="status">Sem eventos em {{ month() }}.</p>
+      <div class="status">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg>
+        </span>
+        <div>
+          <strong>Nenhum evento em {{ formatMonth(query().month) }}</strong>
+          <p>{{ query().developer }} não usou ferramentas nesse mês. Os eventos mais recentes estão logo abaixo</p>
+        </div>
+      </div>
     }
 
     <h2>Eventos recentes</h2>

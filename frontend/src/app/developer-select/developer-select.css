@@ -1,0 +1,101 @@
+/* as cores vêm das variáveis do componente App */
+:host {
+  display: block;
+}
+
+.combo {
+  position: relative;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 220px;
+  padding: 10px 40px 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--laranja);
+  box-shadow: 0 0 0 3px var(--foco);
+}
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--texto-suave);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.open .toggle svg {
+  transform: rotate(180deg);
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 240px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+li {
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--texto);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+li:hover,
+li.active {
+  color: var(--laranja);
+  background: var(--hover);
+}
+
+li.empty {
+  color: var(--texto-suave);
+  cursor: default;
+}
+
+li.empty:hover {
+  color: var(--texto-suave);
+  background: transparent;
+}

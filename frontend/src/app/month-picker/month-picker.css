@@ -1,0 +1,155 @@
+/* as cores vêm das variáveis do componente App */
+:host {
+  display: block;
+}
+
+.picker {
+  position: relative;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 220px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  text-align: left;
+  background: var(--superficie);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.trigger:focus-visible,
+.open .trigger {
+  outline: none;
+  border-color: var(--laranja);
+  box-shadow: 0 0 0 3px var(--foco);
+}
+
+.trigger span {
+  flex: 1;
+}
+
+.calendar {
+  width: 18px;
+  height: 18px;
+  color: var(--laranja);
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--texto-suave);
+  transition: transform 0.2s;
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 280px;
+  padding: 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.year strong {
+  font-size: 16px;
+  color: var(--titulo);
+}
+
+.nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nav svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav:hover:not(:disabled) {
+  color: var(--laranja);
+  border-color: var(--laranja);
+}
+
+.nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.month {
+  padding: 10px 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--texto);
+  text-transform: capitalize;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.month:hover:not(:disabled) {
+  color: var(--laranja);
+  background: var(--hover);
+}
+
+.month.current {
+  border-color: var(--laranja);
+}
+
+.month.selected {
+  font-weight: 600;
+  color: #fff;
+  background: var(--laranja);
+}
+
+.month:disabled {
+  color: var(--texto-suave);
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,4 +1,4 @@
-/* paleta do tema claro: laranja de destaque, azul escuro para texto forte, neutros quentes */
+/* tema claro */
 :host {
   --laranja: #ec7000;
   --laranja-claro: #ff9a3c;
@@ -30,7 +30,7 @@
   transition: background 0.2s, color 0.2s;
 }
 
-/* tema escuro: só troca os valores das variáveis */
+/* tema escuro: só troca as variáveis */
 :host(.dark) {
   --laranja: #ff8a1f;
   --foco: rgba(255, 138, 31, 0.25);
@@ -54,7 +54,6 @@
   color-scheme: dark;
 }
 
-/* faixa em gradiente no topo, com título e filtros */
 .hero {
   padding: 28px 24px 70px;
   background: var(--hero);
@@ -81,7 +80,6 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-/* botão redondo com o ícone de sol ou lua */
 .theme-toggle {
   display: grid;
   place-items: center;
@@ -115,8 +113,9 @@ h1 {
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* filtros com efeito de vidro sobre o gradiente */
 .filters {
+  position: relative;
+  z-index: 3; /* listas abertas dos filtros ficam por cima dos cards */
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -128,31 +127,16 @@ h1 {
   backdrop-filter: blur(6px);
 }
 
-.filters label {
+.field {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.field-label {
   font-size: 13px;
   font-weight: 600;
   color: #fff;
-}
-
-input {
-  min-width: 220px;
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 15px;
-  color: var(--texto);
-  background: var(--superficie);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-input:focus {
-  outline: none;
-  border-color: var(--laranja);
-  box-shadow: 0 0 0 3px var(--foco);
 }
 
 .search {
@@ -177,9 +161,10 @@ input:focus {
   cursor: wait;
 }
 
-/* conteúdo sobe por cima da faixa, os cards ficam sobrepostos */
+/* margem negativa: os cards sobem por cima da faixa */
 .page {
   position: relative;
+  z-index: 1;
   max-width: 1000px;
   margin: -46px auto 0;
   padding: 0 24px 64px;
@@ -192,23 +177,78 @@ h2 {
   color: var(--titulo);
 }
 
-/* mensagens de carregando, vazio e erro */
+/* carregando, vazio e erro */
 .status {
-  margin: 0;
-  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
   background: var(--superficie);
   border-radius: 16px;
   box-shadow: var(--sombra);
+}
+
+.status .icon {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  height: 44px;
+  color: var(--laranja);
+  background: var(--foco);
+  border-radius: 50%;
+}
+
+.status svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status strong {
+  font-size: 15px;
+  color: var(--titulo);
+}
+
+.status p {
+  margin: 2px 0 0;
+  font-size: 14px;
   color: var(--texto-suave);
 }
 
 .status.error {
   background: var(--erro-fundo);
   border: 1px solid var(--erro-borda);
+}
+
+.status.error .icon {
+  color: var(--erro-texto);
+  background: rgba(198, 40, 40, 0.12);
+}
+
+.status.error strong {
   color: var(--erro-texto);
 }
 
-/* cards de resumo */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid transparent;
+  border-top-color: var(--laranja);
+  border-right-color: var(--laranja);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -240,7 +280,6 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-/* tabelas em card com cantos arredondados */
 table {
   width: 100%;
   border-collapse: separate;
@@ -279,25 +318,18 @@ tbody tr:hover td {
   background: var(--hover);
 }
 
-/* nome da ferramenta em destaque na primeira coluna */
 td:first-child {
   font-weight: 600;
   color: var(--titulo);
   text-transform: capitalize;
 }
 
-/* em tela estreita os cards ficam um embaixo do outro */
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: 1fr;
   }
 
-  input {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .filters label {
+  .field {
     flex: 1 1 100%;
   }
 }

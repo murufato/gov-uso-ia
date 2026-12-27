@@ -1,0 +1,44 @@
+<div class="combo" [class.open]="open()">
+  <input
+    #box
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    placeholder="Buscar developer"
+    aria-label="Developer"
+    aria-controls="developer-list"
+    [attr.aria-expanded]="open()"
+    [value]="value()"
+    (input)="onInput(box.value)"
+    (focus)="show()"
+    (keydown)="onKeydown($event)"
+  />
+  <button
+    type="button"
+    class="toggle"
+    tabindex="-1"
+    aria-label="Mostrar developers"
+    (click)="toggle(); box.focus()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  </button>
+
+  @if (open()) {
+    <ul id="developer-list" class="list" role="listbox">
+      @for (dev of filtered(); track dev; let i = $index) {
+        <!-- mousedown com preventDefault mantém o foco no input ao clicar na opção -->
+        <li
+          role="option"
+          [class.active]="i === active()"
+          [attr.aria-selected]="i === active()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(dev)"
+        >
+          {{ dev }}
+        </li>
+      } @empty {
+        <li class="empty">Nenhum developer encontrado</li>
+      }
+    </ul>
+  }
+</div>

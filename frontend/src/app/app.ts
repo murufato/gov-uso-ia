@@ -4,12 +4,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
+import { DeveloperSelect } from './developer-select/developer-select';
 import { Summary, UsageEvent } from './model';
+import { formatMonth } from './month-label';
+import { MonthPicker } from './month-picker/month-picker';
 import { Usage } from './usage';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, DeveloperSelect, MonthPicker],
   styleUrl: './app.css',
   templateUrl: './app.html',
   host: { '[class.dark]': 'dark()' },
@@ -20,6 +23,7 @@ export class App {
   // campos do formulário
   protected readonly developerId = signal('');
   protected readonly month = signal(new Date().toISOString().slice(0, 7));
+  protected readonly developers = signal<string[]>([]);
 
   // estado da tela
   protected readonly loading = signal(false);
@@ -27,6 +31,25 @@ export class App {
   protected readonly searched = signal(false);
   protected readonly summary = signal<Summary | null>(null);
   protected readonly events = signal<UsageEvent[]>([]);
+
+  // filtros da última busca; as mensagens usam estes e não os campos,
+  // senão trocar o mês sem clicar em Buscar mudaria o texto do resultado antigo
+  protected readonly query = signal({ developer: '', month: '' });
+  protected readonly formatMonth = formatMonth;
+
+  constructor() {
+    this.loadDevelopers();
+  }
+
+  // recarrega toda vez que a lista abre, assim aparece quem entrou depois, como no seed
+  protected async loadDevelopers() {
+    try {
+      const resp = await firstValueFrom(this.usage.getDevelopers());
+      this.developers.set(resp.items);
+    } catch {
+      // sem a lista o campo continua aceitando texto livre, então não mostra erro
+    }
+  }
 
   // tema: lembra a escolha no navegador
   protected readonly dark = signal(localStorage.getItem('tema') === 'escuro');
@@ -43,6 +66,8 @@ export class App {
       return;
     }
 
+    const month = this.month();
+    this.query.set({ developer: dev, month });
     this.loading.set(true);
     this.error.set('');
     this.summary.set(null);
@@ -50,7 +75,7 @@ export class App {
 
     try {
       const [summary, events] = await Promise.all([
-        this.loadSummary(dev, this.month()),
+        this.loadSummary(dev, month),
         firstValueFrom(this.usage.getEvents(dev)),
       ]);
       this.summary.set(summary);

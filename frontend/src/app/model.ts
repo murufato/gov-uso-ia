@@ -13,6 +13,10 @@ export interface EventsResponse {
   items: UsageEvent[];
 }
 
+export interface DevelopersResponse {
+  items: string[];
+}
+
 export interface ToolSummary {
   quantity: number;
   cost_usd: number;

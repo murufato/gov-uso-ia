@@ -1,0 +1,52 @@
+<div class="picker" [class.open]="open()">
+  <button
+    type="button"
+    class="trigger"
+    aria-label="Mês"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <svg class="calendar" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+    <span>{{ label() }}</span>
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  </button>
+
+  @if (open()) {
+    <div class="popover" role="dialog" aria-label="Escolher mês">
+      <div class="year">
+        <button type="button" class="nav" aria-label="Ano anterior" (click)="prevYear()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <strong>{{ viewYear() }}</strong>
+        <button
+          type="button"
+          class="nav"
+          aria-label="Próximo ano"
+          [disabled]="!canGoNext()"
+          (click)="nextYear()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+
+      <div class="grid">
+        @for (m of months; track m; let i = $index) {
+          <button
+            type="button"
+            class="month"
+            [class.selected]="isSelected(i)"
+            [class.current]="isCurrent(i)"
+            [disabled]="isFuture(i)"
+            (click)="choose(i)"
+          >
+            {{ m }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

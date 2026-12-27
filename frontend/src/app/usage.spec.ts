@@ -56,4 +56,13 @@ describe('Usage', () => {
 
     http.expectOne('/developers/dev%201%2F2/events?limit=5').flush({ items: [] });
   });
+
+  it('busca a lista de developers', () => {
+    let got: string[] | undefined;
+    service.getDevelopers().subscribe((r) => (got = r.items));
+
+    http.expectOne('/developers').flush({ items: ['dev-123', 'dev-456'] });
+
+    expect(got).toEqual(['dev-123', 'dev-456']);
+  });
 });
