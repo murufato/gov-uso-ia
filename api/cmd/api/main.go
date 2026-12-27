@@ -38,6 +38,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", h.Health)
 	mux.HandleFunc("POST /events", h.CreateEvent)
+	mux.HandleFunc("GET /developers", h.ListDevelopers)
 	mux.HandleFunc("GET /developers/{developer_id}/events", h.ListEvents)
 	mux.HandleFunc("GET /developers/{developer_id}/summary", h.Summary)
 

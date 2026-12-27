@@ -79,6 +79,20 @@ func (m *Memory) ListByMonth(ctx context.Context, developerID string, month stri
 	return events, nil
 }
 
+// ListDevelopers devolve as chaves do map, ordenadas
+func (m *Memory) ListDevelopers(ctx context.Context) ([]string, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	devs := make([]string, 0, len(m.byDev))
+	for dev := range m.byDev {
+		devs = append(devs, dev)
+	}
+	slices.Sort(devs)
+
+	return devs, nil
+}
+
 // 4. PING PARA VERIFICAR SE O SERVIDOR RESPONDE
 // Ping sempre responde ok, existe só para cumprir a interface
 func (m *Memory) Ping(ctx context.Context) error {

@@ -17,6 +17,9 @@ type Repository interface {
 	// devolve todos os eventos do developer no mês YYYY-MM
 	ListByMonth(ctx context.Context, developerID string, month string) ([]model.Event, error)
 
+	// devolve os developer_ids que têm eventos, em ordem alfabética
+	ListDevelopers(ctx context.Context) ([]string, error)
+
 	// diz se o banco está de pé
 	Ping(ctx context.Context) error
 }

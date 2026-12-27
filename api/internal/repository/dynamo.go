@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -146,6 +147,41 @@ func (d *Dynamo) ListByMonth(ctx context.Context, developerID, month string) ([]
 		items = append(items, pageItems...)
 	}
 	return toEvents(items), nil
+}
+
+// ListDevelopers lê só o developer_id da tabela inteira (Scan) e tira as repetições
+// o Scan custa proporcional ao tamanho da tabela: serve para a demo, em produção
+// o certo seria manter uma lista de developers separada
+func (d *Dynamo) ListDevelopers(ctx context.Context) ([]string, error) {
+	p := dynamodb.NewScanPaginator(d.client, &dynamodb.ScanInput{
+		TableName:            aws.String(d.table),
+		ProjectionExpression: aws.String("developer_id"),
+	})
+
+	seen := make(map[string]bool)
+	for p.HasMorePages() {
+		page, err := p.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var rows []struct {
+			DeveloperID string `dynamodbav:"developer_id"`
+		}
+		if err := attributevalue.UnmarshalListOfMaps(page.Items, &rows); err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			seen[r.DeveloperID] = true
+		}
+	}
+
+	devs := make([]string, 0, len(seen))
+	for dev := range seen {
+		devs = append(devs, dev)
+	}
+	slices.Sort(devs)
+
+	return devs, nil
 }
 
 // funcao que verifica se o banco ok
