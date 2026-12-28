@@ -345,9 +345,6 @@ No front:
 
 ## Como usei IA
 
-
-## Uso de IA no projeto
-
 Minha principal ferramenta de IA foi o Claude Code, presente em todas as etapas: do planejamento pessoal aos testes e à revisão do código.
 
 ### Planejamento e estudos
