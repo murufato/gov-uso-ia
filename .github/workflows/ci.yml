@@ -1,0 +1,129 @@
+name: CI
+
+# roda em todo push na main e em todo pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: API (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v5 # faz o git clone do repo
+
+      # versão do Go lida do go.mod, para o CI usar a mesma do projeto
+      - uses: actions/setup-go@v6 # instala o go
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+
+      # STEPS
+
+      # 1. falha se o gofmt listar algum arquivo mal formatado
+      - name: Formatação
+        run: test -z "$(gofmt -l .)"
+
+      # 2. análise estática para captura de erros
+      - name: Vet
+        run: go vet ./...
+
+      # 3. passa os testes
+      - name: Testes
+        run: go test ./...
+
+      # 4. garante toda a compilacao
+      - name: Build
+        run: go build ./...
+
+  frontend:
+    name: Front (Angular)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      # mesma versão de Node do Dockerfile do front
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci instala exatamente o que está no package-lock.json
+      - name: Dependências
+        run: npm ci
+
+      # OBS: sem --watch=false o vitest ficaria esperando mudanças e o job nunca terminaria
+      - name: Testes
+        run: npx ng test --watch=false
+
+      - name: Build
+        run: npx ng build
+
+  e2e:
+    name: Ponta a ponta (docker compose)
+    runs-on: ubuntu-latest
+    # só sobe o compose se a API e o front passaram, para não gastar tempo com código quebrado
+    needs: [api, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Go para os testes de integração do repository
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+
+      # INFO! o runner do GitHub já vem com Docker e Compose instalados
+      - name: Sobe tudo
+        run: docker compose up -d --build
+
+      - name: Espera a API
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          echo "API não ficou saudável em 2 minutos"
+          exit 1
+
+      # com o endpoint definido os testes do dynamo_test.go rodam em vez de pular
+      # cada teste cria e apaga a própria tabela, então não atrapalha os passos seguintes
+      - name: Testes de integração (DynamoDB)
+        working-directory: api
+        env:
+          DYNAMODB_ENDPOINT: http://localhost:4566
+        run: go test ./internal/repository -v -count=1
+
+      # os exemplos criam event_ids fixos e esperam 201, então precisam do banco vazio (antes do seed)
+      - name: Exemplos da API
+        run: bash scripts/exemplos-curl.sh
+
+      - name: Seed
+        run: bash scripts/seed.sh
+
+      # confere a cadeia inteira: front, proxy, API e DynamoDB
+      - name: Front responde via proxy
+        run: |
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:4200/developers | grep -q dev-123 && exit 0
+            sleep 2
+          done
+          echo "front não respondeu em 3 minutos"
+          exit 1
+
+      # OBS: se algo falhou, os logs dos containers aparecem no próprio job
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Derruba
+        if: always()
+        run: docker compose down
