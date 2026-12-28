@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"errors"
-	"slices"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -14,6 +13,9 @@ import (
 
 	"github.com/murufato/gov-uso-ia/api/internal/model"
 )
+
+// partition key dos itens que formam a lista de developers
+const developersKey = "DEVELOPERS"
 
 // Dynamo guarda os eventos numa tabela do DynamoDB
 type Dynamo struct {
@@ -81,9 +83,21 @@ func toEvents(items []item) []model.Event {
 	return events
 }
 
-// salva o item no dynamo
+// salva o developer na lista e o evento
 func (d *Dynamo) Save(ctx context.Context, e model.Event) error {
 	av, err := attributevalue.MarshalMap(toItem(e))
+	if err != nil {
+		return err
+	}
+
+	// se o developer já está na lista, só sobrescreve
+	_, err = d.client.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName: aws.String(d.table),
+		Item: map[string]types.AttributeValue{
+			"developer_id": &types.AttributeValueMemberS{Value: developersKey},
+			"sk":           &types.AttributeValueMemberS{Value: e.DeveloperID},
+		},
+	})
 	if err != nil {
 		return err
 	}
@@ -149,38 +163,30 @@ func (d *Dynamo) ListByMonth(ctx context.Context, developerID, month string) ([]
 	return toEvents(items), nil
 }
 
-// ListDevelopers lê só o developer_id da tabela inteira (Scan) e tira as repetições
-// o Scan custa proporcional ao tamanho da tabela: serve para a demo, em produção
-// o certo seria manter uma lista de developers separada
+// funcao que lista os developers, em ordem alfabetica
 func (d *Dynamo) ListDevelopers(ctx context.Context) ([]string, error) {
-	p := dynamodb.NewScanPaginator(d.client, &dynamodb.ScanInput{
-		TableName:            aws.String(d.table),
-		ProjectionExpression: aws.String("developer_id"),
+	p := dynamodb.NewQueryPaginator(d.client, &dynamodb.QueryInput{
+		TableName:              aws.String(d.table),
+		KeyConditionExpression: aws.String("developer_id = :d"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":d": &types.AttributeValueMemberS{Value: developersKey},
+		},
 	})
 
-	seen := make(map[string]bool)
+	devs := []string{}
 	for p.HasMorePages() {
 		page, err := p.NextPage(ctx)
 		if err != nil {
 			return nil, err
 		}
-		var rows []struct {
-			DeveloperID string `dynamodbav:"developer_id"`
-		}
-		if err := attributevalue.UnmarshalListOfMaps(page.Items, &rows); err != nil {
+		var items []item
+		if err := attributevalue.UnmarshalListOfMaps(page.Items, &items); err != nil {
 			return nil, err
 		}
-		for _, r := range rows {
-			seen[r.DeveloperID] = true
+		for _, it := range items {
+			devs = append(devs, it.SK)
 		}
 	}
-
-	devs := make([]string, 0, len(seen))
-	for dev := range seen {
-		devs = append(devs, dev)
-	}
-	slices.Sort(devs)
-
 	return devs, nil
 }
 
