@@ -2,9 +2,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/murufato/gov-uso-ia/api/internal/handler"
 	"github.com/murufato/gov-uso-ia/api/internal/repository"
@@ -49,11 +53,39 @@ func main() {
 		port = "8080"
 	}
 
-	// 4. sobe o servidor
-	slog.Info("API no ar", "port", port)
-	// embrulha o mux com o middleware de log
-	if err := http.ListenAndServe(":"+port, handler.Logging(logger, mux)); err != nil {
-		slog.Error("servidor parou", "error", err)
+	// 4. servidor com limites de tempo, para um cliente lento não prender conexões
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           handler.Logging(logger, mux),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	// ctx é cancelado quando chega Ctrl+C (local) ou SIGTERM (docker compose stop/down)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	// o servidor roda numa goroutine para o main ficar livre esperando o sinal
+	go func() {
+		slog.Info("API no ar", "port", port)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			slog.Error("servidor parou", "error", err)
+			os.Exit(1)
+		}
+	}()
+
+	<-ctx.Done()
+	slog.Info("desligando, esperando as requisições em andamento")
+
+	// ctx já foi cancelado, então o prazo do Shutdown nasce de um contexto novo
+	// 10s porque é o tempo que o Docker espera antes do SIGKILL
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		slog.Error("desligamento forçado", "error", err)
 		os.Exit(1)
 	}
+	slog.Info("API desligada")
 }
