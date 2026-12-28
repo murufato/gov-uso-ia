@@ -15,7 +15,7 @@ type FieldError struct {
 	Message string `json:"message"`
 }
 
-func Validate(e model.Event, now time.Time) []FieldError {
+func Validate(e model.EventInput, now time.Time) (model.Event, []FieldError) {
 	var erros []FieldError
 
 	// 1) se o id é um UUID válido
@@ -66,19 +66,36 @@ func Validate(e model.Event, now time.Time) []FieldError {
 		})
 	}
 
-	// 6) se o timestamp não é vazio ou se não é uma data futura
-	if e.Timestamp.IsZero() {
+	// timestamp: obrigatório, no formato certo e não futuro
+	ts, err := time.Parse(time.RFC3339, e.Timestamp)
+	switch {
+	case e.Timestamp == "":
 		erros = append(erros, FieldError{
 			Field:   "timestamp",
 			Message: "é obrigatório",
 		})
-	}
-	if e.Timestamp.After(now) {
+	case err != nil:
+		erros = append(erros, FieldError{
+			Field:   "timestamp",
+			Message: "deve estar no formato ISO-8601, ex.: 2026-12-15T10:30:00Z",
+		})
+	case ts.After(now):
 		erros = append(erros, FieldError{
 			Field:   "timestamp",
 			Message: "não deve ser posterior ao momento atual",
 		})
 	}
 
-	return erros
+	if len(erros) > 0 {
+		return model.Event{}, erros
+	}
+
+	return model.Event{
+		EventID:     e.EventID,
+		DeveloperID: e.DeveloperID,
+		Tool:        e.Tool,
+		Quantity:    e.Quantity,
+		CostUSD:     e.CostUSD,
+		Timestamp:   ts,
+	}, nil
 }

@@ -12,46 +12,52 @@ func TestValidate(t *testing.T) {
 	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC) // agora travado em uma data fixa
 
 	// um evento que passa em todas as regras
-	valido := model.Event{
+	valido := model.EventInput{
 		EventID:     "8f14e45f-ceea-4c6a-a1b2-3d4e5f6a7b8c",
 		DeveloperID: "dev-123",
 		Tool:        "devin",
 		Quantity:    12.5,
-		CostUSD:     new(28.13), // cost_usd validar 0
-		Timestamp:   now.Add(-time.Hour), // 1h antes do now
+		CostUSD:     new(28.13),                               // cost_usd validar 0
+		Timestamp:   now.Add(-time.Hour).Format(time.RFC3339), // 1h antes do now
 	}
 
 	// funções que estragam um campo (reaproveitadas na tabela)
-	toolInvalida := func(e *model.Event) { e.Tool = "claude" }
-	quantidadeZero := func(e *model.Event) { e.Quantity = 0 }
+	toolInvalida := func(e *model.EventInput) { e.Tool = "claude" }
+	quantidadeZero := func(e *model.EventInput) { e.Quantity = 0 }
 	// cost_usd validar 0
-	custoNegativo := func(e *model.Event) { e.CostUSD = new(-1.0) }
+	custoNegativo := func(e *model.EventInput) { e.CostUSD = new(-1.0) }
 
 	// tabela de cenários
 	// cada linha estraga um ou mais campos
 	casos := []struct {
 		nome       string
-		mudar      func(e *model.Event)
+		mudar      func(e *model.EventInput)
 		wantCampos []string // campos que devem dar erro, na ordem do Validate (nil = nenhum)
 	}{
-		{"evento válido", func(e *model.Event) {}, nil},
-		{"event_id inválido", func(e *model.Event) { e.EventID = "z" + e.EventID[1:] }, []string{"event_id"}},
-		{"id do desenvolvedor vazio", func(e *model.Event) { e.DeveloperID = "" }, []string{"developer_id"}},
+		{"evento válido", func(e *model.EventInput) {}, nil},
+		{"event_id inválido", func(e *model.EventInput) { e.EventID = "z" + e.EventID[1:] }, []string{"event_id"}},
+		{"id do desenvolvedor vazio", func(e *model.EventInput) { e.DeveloperID = "" }, []string{"developer_id"}},
 		{"tool inválida", toolInvalida, []string{"tool"}},
 		{"quantidade inválida", quantidadeZero, []string{"quantity"}},
 		{"custo inválido", custoNegativo, []string{"cost_usd"}},
-		{"timestamp no futuro", func(e *model.Event) { e.Timestamp = now.Add(+time.Hour) }, []string{"timestamp"}},
+		{"timestamp no futuro", func(e *model.EventInput) { e.Timestamp = now.Add(time.Hour).Format(time.RFC3339) }, []string{"timestamp"}},
 
 		// bordas
-		{"borda: timestamp igual ao now", func(e *model.Event) { e.Timestamp = now }, nil},
-		{"borda: developer_id só com espaços", func(e *model.Event) { e.DeveloperID = "   " }, []string{"developer_id"}},
-		{"borda: timestamp ausente", func(e *model.Event) { e.Timestamp = time.Time{} }, []string{"timestamp"}},
+		{"borda: timestamp igual ao now", func(e *model.EventInput) { e.Timestamp = now.Format(time.RFC3339) }, nil},
+		{"borda: developer_id só com espaços", func(e *model.EventInput) { e.DeveloperID = "   " }, []string{"developer_id"}},
+		{"borda: timestamp ausente", func(e *model.EventInput) { e.Timestamp = "" }, []string{"timestamp"}},
 		// cost_usd validar 0
-		{"cost_usd ausente", func(e *model.Event) { e.CostUSD = nil }, []string{"cost_usd"}},
-		{"borda: cost_usd igual a 0", func(e *model.Event) { e.CostUSD = new(0.0) }, nil},
+		{"cost_usd ausente", func(e *model.EventInput) { e.CostUSD = nil }, []string{"cost_usd"}},
+		{"borda: cost_usd igual a 0", func(e *model.EventInput) { e.CostUSD = new(0.0) }, nil},
+
+		{"timestamp em formato inválido", func(e *model.EventInput) { e.Timestamp = "15/12/2026" }, []string{"timestamp"}},
+		{"timestamp inválido junto com tool inválida", func(e *model.EventInput) {
+			toolInvalida(e)
+			e.Timestamp = "15/12/2026"
+		}, []string{"tool", "timestamp"}},
 
 		// vários erros juntos: prova que o Validate não para no primeiro
-		{"vários erros juntos", func(e *model.Event) {
+		{"vários erros juntos", func(e *model.EventInput) {
 			toolInvalida(e)
 			quantidadeZero(e)
 			custoNegativo(e)
@@ -63,7 +69,7 @@ func TestValidate(t *testing.T) {
 			e := valido
 			c.mudar(&e) // estraga os campos do caso
 
-			erros := service.Validate(e, now)
+			_, erros := service.Validate(e, now)
 
 			// 1. quantidade de erros
 			if len(erros) != len(c.wantCampos) {

@@ -16,14 +16,15 @@ import (
 func (h *Handler) CreateEvent(w http.ResponseWriter, r *http.Request) {
 
 	// 1. lê o json do corpo
-	var e model.Event
-	if err := json.NewDecoder(r.Body).Decode(&e); err != nil {
+	var in model.EventInput
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON inválido"})
 		return
 	}
 
 	// 2. valida
-	if errs := service.Validate(e, time.Now()); len(errs) > 0 {
+	e, errs := service.Validate(in, time.Now())
+	if len(errs) > 0 {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"errors": errs})
 		return
 	}
