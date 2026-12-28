@@ -88,8 +88,8 @@
           <strong>{{ s.total_events }}</strong>
         </div>
         <div class="card">
-          <span>Última atividade</span>
-          <strong>{{ s.last_activity | date: 'dd/MM/yyyy HH:mm' }}</strong>
+          <span>Última atividade (UTC)</span>
+          <strong>{{ s.last_activity | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}</strong>
         </div>
       </section>
 
@@ -101,8 +101,8 @@
         <tbody>
           @for (item of s.by_tool | keyvalue; track item.key) {
             <tr>
-              <td>{{ item.key }}</td>
-              <td>{{ item.value.quantity | number }}</td>
+              <td class="tool">{{ item.key }}</td>
+              <td>{{ item.value.quantity | number }} {{ item.key | toolUnit: item.value.quantity }}</td>
               <td>{{ item.value.cost_usd | currency: 'USD' }}</td>
               <td>{{ item.value.events }}</td>
             </tr>
@@ -127,14 +127,14 @@
     <h2>Eventos recentes</h2>
     <table>
       <thead>
-        <tr><th>Data</th><th>Ferramenta</th><th>Quantidade</th><th>Custo</th></tr>
+        <tr><th>Data (UTC)</th><th>Ferramenta</th><th>Quantidade</th><th>Custo</th></tr>
       </thead>
       <tbody>
         @for (e of events(); track e.event_id) {
           <tr>
-            <td>{{ e.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
-            <td>{{ e.tool }}</td>
-            <td>{{ e.quantity | number }}</td>
+            <td>{{ e.timestamp | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}</td>
+            <td class="tool">{{ e.tool }}</td>
+            <td>{{ e.quantity | number }} {{ e.tool | toolUnit: e.quantity }}</td>
             <td>{{ e.cost_usd | currency: 'USD' }}</td>
           </tr>
         }

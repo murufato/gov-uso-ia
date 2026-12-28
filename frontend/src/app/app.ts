@@ -8,11 +8,12 @@ import { DeveloperSelect } from './developer-select/developer-select';
 import { Summary, UsageEvent } from './model';
 import { formatMonth } from './month-label';
 import { MonthPicker } from './month-picker/month-picker';
+import { ToolUnitPipe } from './tool-unit';
 import { Usage } from './usage';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, DeveloperSelect, MonthPicker],
+  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, ToolUnitPipe, DeveloperSelect, MonthPicker],
   styleUrl: './app.css',
   templateUrl: './app.html',
   host: { '[class.dark]': 'dark()' },

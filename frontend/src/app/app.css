@@ -321,6 +321,9 @@ tbody tr:hover td {
 td:first-child {
   font-weight: 600;
   color: var(--titulo);
+}
+
+.tool {
   text-transform: capitalize;
 }
 
