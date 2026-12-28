@@ -79,8 +79,6 @@ invalido() {
 }
 
 # UUID v4 a partir do $RANDOM, sem depender de uuidgen
-# grava em UUID em vez de imprimir: com $(uuid) o sorteio rodaria num subshell
-# e o $RANDOM do script não avançaria, repetindo ids
 uuid() {
   printf -v UUID '%04x%04x-%04x-4%03x-%04x-%04x%04x%04x' \
     $RANDOM $RANDOM $RANDOM $((RANDOM & 0x0fff)) $(((RANDOM & 0x3fff) | 0x8000)) \
@@ -170,8 +168,7 @@ while [ "$(mdc "$N_DEVS" "$N_MESES")" -ne 1 ]; do
   N_DEVS=$((N_DEVS + 1))
 done
 
-# começa pelos 3 da demo e completa com ids de 3 algarismos que não se repetem
-# (137 e 900 não têm divisor em comum, então i * 137 % 900 passa por todos os valores)
+# começa pelos 3 da demo e completa com outros ids
 DEVS=(dev-123 dev-456 dev-789)
 for ((i = 1; ${#DEVS[@]} < N_DEVS; i++)); do
   id=$(printf 'dev-%03d' $(((i * 137) % 900 + 100)))
@@ -192,7 +189,6 @@ if [ "$EXTRAS" -gt 0 ]; then
 fi
 for ((i = 0; i < VALIDOS; i++)); do
   if [ "$i" -lt "${#FIXOS[@]}" ]; then
-    # shellcheck disable=SC2086 # a linha é separada em campos de propósito
     valido ${FIXOS[$i]}
   else
     extra $((i - ${#FIXOS[@]}))

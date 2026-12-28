@@ -35,7 +35,7 @@ func (h *Handler) CreateEvent(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "evento já existe"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "erro interno"})
+		writeInternalError(w, r, err)
 		return
 	}
 
@@ -60,13 +60,14 @@ func (h *Handler) ListEvents(w http.ResponseWriter, r *http.Request) {
 
 	events, err := h.repo.ListByDeveloper(r.Context(), developerID, limit)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "erro interno"})
+		writeInternalError(w, r, err)
 		return
 	}
 
-	// caso o events seja nil ele devolve {"items": []} e não {"items": null}
-	if events == nil {
-		events = []model.Event{}
+	// sem dados (404)
+	if len(events) == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "nenhum evento para esse developer"})
+		return
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{"items": events})

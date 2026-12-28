@@ -19,7 +19,8 @@ func Validate(e model.EventInput, now time.Time) (model.Event, []FieldError) {
 	var erros []FieldError
 
 	// 1) se o id é um UUID válido
-	if _, err := uuid.Parse(e.EventID); err != nil {
+	id, err := uuid.Parse(e.EventID)
+	if err != nil {
 		erros = append(erros, FieldError{
 			Field:   "event_id",
 			Message: "deve ser um UUID válido",
@@ -91,7 +92,7 @@ func Validate(e model.EventInput, now time.Time) (model.Event, []FieldError) {
 	}
 
 	return model.Event{
-		EventID:     e.EventID,
+		EventID:     id.String(), // sempre no mesmo formato, para o duplicado ser detectado
 		DeveloperID: e.DeveloperID,
 		Tool:        e.Tool,
 		Quantity:    e.Quantity,

@@ -6,12 +6,12 @@ describe('MonthPicker', () => {
   let fixture: ComponentFixture<MonthPicker>;
 
   beforeEach(async () => {
-    // relógio fixo em 27/12/2026 para o teste não depender do dia em que roda
-    vi.useFakeTimers({ now: new Date('2026-12-27T12:00:00Z'), toFake: ['Date'] });
+    // relógio fixo em 10/11/2026 para o teste não depender do dia em que roda
+    vi.useFakeTimers({ now: new Date('2026-11-10T12:00:00Z'), toFake: ['Date'] });
 
     await TestBed.configureTestingModule({ imports: [MonthPicker] }).compileComponents();
     fixture = TestBed.createComponent(MonthPicker);
-    fixture.componentInstance.value.set('2026-12');
+    fixture.componentInstance.value.set('2026-11');
     fixture.detectChanges();
   });
 
@@ -32,7 +32,7 @@ describe('MonthPicker', () => {
 
   it('mostra o mês escolhido por extenso', () => {
     expect(fixture.nativeElement.querySelector('.trigger span').textContent).toContain(
-      'Dezembro de 2026',
+      'Novembro de 2026',
     );
   });
 
@@ -54,6 +54,10 @@ describe('MonthPicker', () => {
 
   it('desabilita meses no futuro', () => {
     abrir();
+
+    expect(mes('nov').disabled).toBe(false);
+    expect(mes('dez').disabled).toBe(true);
+
     fixture.nativeElement.querySelector('[aria-label="Ano anterior"]').click();
     fixture.detectChanges();
 

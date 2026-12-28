@@ -6,7 +6,7 @@ import "net/http"
 func (h *Handler) ListDevelopers(w http.ResponseWriter, r *http.Request) {
 	devs, err := h.repo.ListDevelopers(r.Context())
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "erro ao listar developers"})
+		writeInternalError(w, r, err)
 		return
 	}
 

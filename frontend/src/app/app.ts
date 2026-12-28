@@ -76,10 +76,10 @@ export class App {
     try {
       const [summary, events] = await Promise.all([
         this.loadSummary(dev, month),
-        firstValueFrom(this.usage.getEvents(dev)),
+        this.loadEvents(dev),
       ]);
       this.summary.set(summary);
-      this.events.set(events.items);
+      this.events.set(events);
     } catch (err) {
       this.error.set(errorMessage(err));
     } finally {
@@ -93,12 +93,29 @@ export class App {
     try {
       return await firstValueFrom(this.usage.getSummary(dev, month));
     } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 404) {
+      if (isNotFound(err)) {
         return null;
       }
       throw err;
     }
   }
+
+  // 404 na lista quer dizer developer sem eventos
+  private async loadEvents(dev: string): Promise<UsageEvent[]> {
+    try {
+      const resp = await firstValueFrom(this.usage.getEvents(dev));
+      return resp.items;
+    } catch (err) {
+      if (isNotFound(err)) {
+        return [];
+      }
+      throw err;
+    }
+  }
+}
+
+function isNotFound(err: unknown): boolean {
+  return err instanceof HttpErrorResponse && err.status === 404;
 }
 
 function errorMessage(err: unknown): string {

@@ -89,7 +89,7 @@ exemplo "10. limit inválido (400)" 400 \
 exemplo "11. limit acima de 100 (400)" 400 \
   "$API/developers/dev-123/events?limit=101"
 
-exemplo "12. developer sem eventos: lista vazia (200)" 200 \
+exemplo "12. developer sem eventos (404)" 404 \
   "$API/developers/ninguem/events"
 
 exemplo "13. resumo do mês (200)" 200 \

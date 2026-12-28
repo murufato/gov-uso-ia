@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"log/slog"
 	"net/http"
 	"os"
@@ -14,6 +13,7 @@ import (
 func main() {
 	// 0. inicializa o logger
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slog.SetDefault(logger) // os handlers usam o mesmo logger
 
 	// 1. armazenamento
 	// Dynamo se a tabela estiver configurada, senão usa memória
@@ -22,13 +22,14 @@ func main() {
 	if table != "" { // configuração do Dynamo
 		d, err := repository.NewDynamo(context.Background(), os.Getenv("DYNAMODB_ENDPOINT"), os.Getenv("AWS_REGION"), table)
 		if err != nil {
-			log.Fatal(err)
+			slog.Error("erro ao configurar o DynamoDB", "error", err)
+			os.Exit(1)
 		}
 		repo = d
-		log.Println("usando DynamoDB, tabela " + table)
+		slog.Info("usando DynamoDB", "table", table)
 	} else { // utilização em memoria
 		repo = repository.NewMemory()
-		log.Println("usando armazenamento em memória")
+		slog.Info("usando armazenamento em memória")
 	}
 
 	// 2. handler recebe o repository
@@ -49,6 +50,10 @@ func main() {
 	}
 
 	// 4. sobe o servidor
-	log.Println("API ouvindo em :" + port)
-	log.Fatal(http.ListenAndServe(":"+port, handler.Logging(logger, mux))) // embrulha o mux com o middleware de log
+	slog.Info("API no ar", "port", port)
+	// embrulha o mux com o middleware de log
+	if err := http.ListenAndServe(":"+port, handler.Logging(logger, mux)); err != nil {
+		slog.Error("servidor parou", "error", err)
+		os.Exit(1)
+	}
 }

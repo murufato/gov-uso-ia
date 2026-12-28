@@ -22,7 +22,7 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 
 	events, err := h.repo.ListByMonth(r.Context(), developerID, month)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "erro interno"})
+		writeInternalError(w, r, err)
 		return
 	}
 

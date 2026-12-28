@@ -29,7 +29,6 @@ func TestSummarize_VariasFerramentas(t *testing.T) {
 	wantByTool := map[string]service.SummaryByTool{
 		"copilot": {Quantity: 15, CostUSD: 0.5, Events: 1},
 		"devin":   {Quantity: 5, CostUSD: 15, Events: 2},
-		"bedrock": {Quantity: 0, CostUSD: 0, Events: 0},
 	}
 	wantLastActivity := d3
 
@@ -45,13 +44,11 @@ func TestSummarize_VariasFerramentas(t *testing.T) {
 	}
 
 	// 2. confere o por ferramenta
+	if len(s.ByTool) != len(wantByTool) {
+		t.Errorf("ByTool: esperava %d ferramentas, veio %d: %+v", len(wantByTool), len(s.ByTool), s.ByTool)
+	}
 	for tool, want := range wantByTool {
-		got, tool_exist := s.ByTool[tool]
-
-		if !tool_exist { // evita casos onde não houve consumo (nesse caso bedrock)
-			continue
-		}
-
+		got := s.ByTool[tool]
 		if got.Events != want.Events || got.Quantity != want.Quantity || got.CostUSD != want.CostUSD {
 			t.Errorf("Divergência %v\n esperava:%+v veio:%+v", tool, want, got)
 		}
@@ -60,6 +57,25 @@ func TestSummarize_VariasFerramentas(t *testing.T) {
 	// 3. confere a última atividade
 	if !s.LastActivity.Equal(wantLastActivity) {
 		t.Errorf("LastActivity: esperava %v, veio %v", wantLastActivity, s.LastActivity)
+	}
+}
+
+func TestSummarize_ArredondaFloat(t *testing.T) {
+	ts := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+
+	// 0.1 + 0.2 em float dá 0.30000000000000004
+	eventos := []model.Event{
+		{Tool: "devin", Quantity: 0.1, CostUSD: new(0.1), Timestamp: ts},
+		{Tool: "devin", Quantity: 0.2, CostUSD: new(0.2), Timestamp: ts},
+	}
+
+	s := service.Summarize("dev-123", "2026-12", eventos)
+
+	if s.TotalCostUSD != 0.3 {
+		t.Errorf("TotalCostUSD: esperava 0.3, veio %v", s.TotalCostUSD)
+	}
+	if got := s.ByTool["devin"]; got.CostUSD != 0.3 || got.Quantity != 0.3 {
+		t.Errorf("devin: esperava 0.3 de custo e quantidade, veio %+v", got)
 	}
 }
 

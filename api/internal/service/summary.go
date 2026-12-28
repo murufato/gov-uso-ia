@@ -1,6 +1,7 @@
 package service
 
 import (
+	"math"
 	"time"
 
 	"github.com/murufato/gov-uso-ia/api/internal/model"
@@ -54,5 +55,19 @@ func Summarize(developerID string, month string, events []model.Event) Summary {
 
 	}
 
+	// arredonda só no fim, para não acumular erro a cada soma
+	s.TotalCostUSD = round(s.TotalCostUSD)
+	for tool, t := range s.ByTool {
+		t.Quantity = round(t.Quantity)
+		t.CostUSD = round(t.CostUSD)
+		s.ByTool[tool] = t
+	}
+
 	return s
+}
+
+// round tira o ruído do float (4.3999999999999995 vira 4.4), com 6 casas
+// porque o custo de poucos tokens pode ser menor que 1 centavo
+func round(v float64) float64 {
+	return math.Round(v*1e6) / 1e6
 }
